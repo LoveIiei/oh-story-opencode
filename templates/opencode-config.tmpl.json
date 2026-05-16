@@ -1,0 +1,151 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "_comment": "将其中的 agent 和 command 条目合并到你的 opencode.json 中。合并规则：同名 agent/command 不覆盖，仅追加不存在的条目。instructions 和 skills.paths 按路径去重追加。",
+
+  "instructions": [
+    "templates/rules/story-consistency.md",
+    "templates/rules/story-format.md",
+    "templates/rules/story-narrative.md",
+    "templates/rules/story-outline.md"
+  ],
+
+  "skills": {
+    "paths": [".opencode/skills"]
+  },
+
+  "agent": {
+    "story-architect": {
+      "description": "故事架构 · 题材定位、大纲结构、钩子/反转设计、情绪弧线",
+      "mode": "subagent",
+      "model": "anthropic/claude-sonnet-4-20250514",
+      "steps": 15,
+      "permission": {
+        "edit": "allow",
+        "bash": "allow"
+      }
+    },
+    "character-designer": {
+      "description": "角色设计 · 角色档案、语言风格、动机链、对话创作",
+      "mode": "subagent",
+      "model": "anthropic/claude-sonnet-4-20250514",
+      "steps": 10,
+      "permission": {
+        "edit": "allow"
+      }
+    },
+    "narrative-writer": {
+      "description": "叙事写手 · 正文写作、去AI味、格式合规",
+      "mode": "subagent",
+      "model": "anthropic/claude-sonnet-4-20250514",
+      "steps": 20,
+      "permission": {
+        "edit": "allow"
+      }
+    },
+    "consistency-checker": {
+      "description": "一致性检查 · 事实冲突扫描、伏笔追踪、S1-S4 分级报告",
+      "mode": "subagent",
+      "model": "anthropic/claude-haiku-4-20250514",
+      "steps": 5,
+      "permission": {
+        "edit": "deny"
+      }
+    },
+    "story-researcher": {
+      "description": "资料研究 · CDP 搜索+正文提取、多源交叉验证",
+      "mode": "subagent",
+      "model": "anthropic/claude-sonnet-4-20250514",
+      "steps": 10,
+      "permission": {
+        "edit": "allow",
+        "bash": "allow"
+      }
+    },
+    "story-explorer": {
+      "description": "故事查询 · 角色/伏笔/设定/进度只读查询",
+      "mode": "subagent",
+      "model": "anthropic/claude-haiku-4-20250514",
+      "steps": 5,
+      "permission": {
+        "edit": "deny"
+      }
+    },
+    "chapter-extractor": {
+      "description": "章节提取 · 摘要+情节点+角色提及",
+      "mode": "subagent",
+      "model": "anthropic/claude-haiku-4-20250514",
+      "steps": 8,
+      "permission": {
+        "edit": "deny"
+      }
+    }
+  },
+
+  "command": {
+    "story": {
+      "description": "网文写作工具箱主入口，根据意图自动路由到对应子技能",
+      "template": "加载 story skill 并按用户意图路由到长篇/短篇的扫榜、拆文或写作工具。$ARGUMENTS",
+      "agent": "build"
+    },
+    "story-setup": {
+      "description": "网文写作环境部署：hooks/rules/agents/AGENTS.md 一键部署",
+      "template": "加载 story-setup skill 部署写作基础设施到当前项目。$ARGUMENTS",
+      "agent": "build"
+    },
+    "story-long-write": {
+      "description": "长篇网文写作：大纲搭建、人物设定、正文输出",
+      "template": "加载 story-long-write skill 开始长篇网文创作。$ARGUMENTS",
+      "agent": "build"
+    },
+    "story-long-analyze": {
+      "description": "长篇拆文：黄金三章、爽点设计、节奏分析",
+      "template": "加载 story-long-analyze skill 深度拆解长篇网文。$ARGUMENTS",
+      "agent": "build"
+    },
+    "story-long-scan": {
+      "description": "长篇扫榜：起点/番茄/晋江市场趋势",
+      "template": "加载 story-long-scan skill 扫描长篇网文市场。$ARGUMENTS",
+      "agent": "build"
+    },
+    "story-short-write": {
+      "description": "短篇写作：情绪设计、反转构思、精修出稿",
+      "template": "加载 story-short-write skill 创作短篇网文。$ARGUMENTS",
+      "agent": "build"
+    },
+    "story-short-analyze": {
+      "description": "短篇拆文：故事核、结构分析、情感线、反转设计",
+      "template": "加载 story-short-analyze skill 拆解短篇网文。$ARGUMENTS",
+      "agent": "build"
+    },
+    "story-short-scan": {
+      "description": "短篇扫榜：知乎盐言/番茄短篇风口数据",
+      "template": "加载 story-short-scan skill 扫描短篇网文市场。$ARGUMENTS",
+      "agent": "build"
+    },
+    "story-deslop": {
+      "description": "去AI味：检测并清除 AI 写作痕迹",
+      "template": "加载 story-deslop skill 清除文本中的 AI 写作痕迹。$ARGUMENTS",
+      "agent": "build"
+    },
+    "story-review": {
+      "description": "多视角审查：4 Agent 多视角审稿 + 评分标准",
+      "template": "加载 story-review skill 进行多视角质量审查。$ARGUMENTS",
+      "agent": "build"
+    },
+    "story-import": {
+      "description": "逆向导入：将已有小说反向解析为标准项目结构",
+      "template": "加载 story-import skill 导入已有小说到项目结构。$ARGUMENTS",
+      "agent": "build"
+    },
+    "story-cover": {
+      "description": "封面生成：书名题材分析 + 图片生成",
+      "template": "加载 story-cover skill 生成小说封面。$ARGUMENTS",
+      "agent": "build"
+    },
+    "browser-cdp": {
+      "description": "浏览器操控：CDP 协议复用登录态抓取数据",
+      "template": "加载 browser-cdp skill 进行浏览器自动化操作。$ARGUMENTS",
+      "agent": "build"
+    }
+  }
+}
